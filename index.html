@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B Secure | Blockchain Inventory Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #0a0b0d; color: #e2e8f0; }
+    .glass-card { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(94, 234, 212, 0.1); border-radius: 12px; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
+    .glow-effect { box-shadow: 0 0 15px rgba(94, 234, 212, 0.3); }
+    .glow-text { text-shadow: 0 0 8px rgba(94, 234, 212, 0.5); }
+    .sidebar-link:hover { background: rgba(94, 234, 212, 0.1); border-left: 3px solid #5eead4; }
+    .system-status-card { position: fixed; top: 20px; right: 20px; width: 240px; padding: 10px 15px; font-size: 0.75rem; border: none; box-shadow: 0 0 12px rgba(94, 234, 212, 0.25); background: rgba(15, 23, 42, 0.85); border-radius: 10px; z-index: 1000; display: flex; align-items: center; gap: 10px; user-select: none; }
+    .system-status-card p { margin: 0; color: #a0aec0; flex: 1; }
+    .system-status-card .status-indicator { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; flex-shrink: 0; }
+  </style>
+</head>
+
+<body class="min-h-screen flex">
+
+  <div class="w-64 bg-slate-900 border-r border-slate-800 flex-shrink-0 hidden md:block">
+    <div class="p-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-cyan-500 flex items-center justify-center glow-effect"><i data-feather="shield" class="text-white"></i></div>
+        <h1 class="text-xl font-bold text-cyan-400 glow-text">B Secure</h1>
+      </div>
+      <p class="text-xs text-slate-400 mt-4">Blockchain • Biometrics • Security</p>
+    </div>
+    <nav class="mt-8">
+      <a href="#" class="sidebar-link flex items-center px-6 py-3 text-cyan-400 bg-slate-800 border-l-3 border-cyan-400" data-section="dashboard"><i data-feather="home" class="w-5 h-5 mr-3"></i>Dashboard</a>
+      <a href="#" class="sidebar-link flex items-center px-6 py-3 text-slate-300 hover:text-cyan-400" data-section="inventory"><i data-feather="package" class="w-5 h-5 mr-3"></i>Inventory</a>
+      <a href="#" class="sidebar-link flex items-center px-6 py-3 text-slate-300 hover:text-cyan-400" data-section="transactions"><i data-feather="repeat" class="w-5 h-5 mr-3"></i>Transactions</a>
+      <a href="#" class="sidebar-link flex items-center px-6 py-3 text-slate-300 hover:text-cyan-400" data-section="characters"><i data-feather="users" class="w-5 h-5 mr-3"></i>Characters</a>
+      <a href="#" class="sidebar-link flex items-center px-6 py-3 text-slate-300 hover:text-cyan-400" data-section="settings"><i data-feather="settings" class="w-5 h-5 mr-3"></i>Settings</a>
+    </nav>
+  </div>
+
+  <div class="flex-1 overflow-auto p-6 space-y-6">
+    <section id="dashboardSection">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6">Dashboard Overview</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="glass-card p-6 rounded-xl glow-effect">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Total Items</p><h3 id="total-items-value" class="text-3xl font-bold mt-1">--</h3></div>
+            <div class="w-12 h-12 rounded-full bg-cyan-500/10 flex items-center justify-center"><i data-feather="box" class="text-cyan-400"></i></div>
+          </div>
+        </div>
+        <div class="glass-card p-6 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Issued</p><h3 id="issued-value" class="text-3xl font-bold mt-1">--</h3></div>
+            <div class="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center"><i data-feather="user-check" class="text-blue-400"></i></div>
+          </div>
+        </div>
+        <div class="glass-card p-6 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Available</p><h3 id="available-value" class="text-3xl font-bold mt-1">--</h3></div>
+            <div class="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center"><i data-feather="check-circle" class="text-emerald-400"></i></div>
+          </div>
+        </div>
+        <div class="glass-card p-6 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Maintenance Due</p><h3 id="maintenance-due-value" class="text-3xl font-bold mt-1">--</h3></div>
+            <div class="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center"><i data-feather="clock" class="text-orange-400"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6" data-aos="fade-up">
+          <h3 class="font-semibold text-lg mb-4">Category-wise Stock</h3>
+          <div class="h-64"><canvas id="categoryStockChart"></canvas></div>
+        </div>
+        <div class="glass-card p-6" data-aos="fade-up" data-aos-delay="100">
+          <h3 class="font-semibold text-lg mb-4">Maintenance Schedule</h3>
+          <div class="overflow-auto max-h-48">
+            <table class="min-w-full text-sm text-left text-slate-300">
+              <thead class="text-xs uppercase bg-slate-800 text-slate-400 sticky top-0">
+                <tr><th class="px-4 py-2">Item Name</th><th class="px-4 py-2">Item ID</th><th class="px-4 py-2">Category</th><th class="px-4 py-2">Due In (days)</th></tr>
+              </thead>
+              <tbody id="maintenanceScheduleBody" class="divide-y divide-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inventorySection" style="display:none;">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6">Wardrobe Inventory</h2>
+      <div class="glass-card p-6 overflow-x-auto max-h-[500px]">
+        <table class="min-w-full text-sm text-left text-slate-300">
+          <thead class="text-xs uppercase bg-slate-800 text-slate-400 sticky top-0">
+            <tr><th class="px-6 py-3">Item Name</th><th class="px-6 py-3">Category</th><th class="px-6 py-3">Item ID</th><th class="px-6 py-3">Added</th><th class="px-6 py-3">Quantity</th></tr>
+          </thead>
+          <tbody id="inventoryTableBody" class="divide-y divide-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="transactionsSection" style="display:none;">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6">Recent Transactions</h2>
+      <div class="glass-card p-6 overflow-x-auto max-h-[500px]">
+        <table class="min-w-full text-sm text-left text-slate-300">
+          <thead class="text-xs uppercase bg-slate-800 text-slate-400 sticky top-0">
+            <tr><th class="px-6 py-3">Timestamp</th><th class="px-6 py-3">Character</th><th class="px-6 py-3">Item</th><th class="px-6 py-3">Action</th><th class="px-6 py-3">Blockchain Proof</th></tr>
+          </thead>
+          <tbody id="transactionsTableBody" class="divide-y divide-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="charactersSection" style="display:none;">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6">Authorized Characters</h2>
+      <div class="glass-card p-6 max-h-[600px] overflow-y-auto space-y-4">
+        <div class="flex items-center space-x-4 cursor-pointer bg-slate-800 rounded-lg p-3 hover:bg-slate-700" data-character-id="1">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Sparsh J." class="w-12 h-12 rounded-full" />
+          <div><p class="text-lg font-medium text-slate-100">Sparsh J.</p><p class="text-sm text-slate-400">ID: CHAR-1001 / Inventory Manager</p></div>
+        </div>
+        <div class="flex items-center space-x-4 cursor-pointer bg-slate-800 rounded-lg p-3 hover:bg-slate-700" data-character-id="2">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Aryan P." class="w-12 h-12 rounded-full" />
+          <div><p class="text-lg font-medium text-slate-100">Aryan P.</p><p class="text-sm text-slate-400">ID: CHAR-1002 / Security Officer</p></div>
+        </div>
+      </div>
+      <div id="characterTransactions" class="mt-6" style="display:none;">
+        <h3 class="text-xl font-semibold text-slate-100 mb-4">Transactions for <span id="characterName"></span></h3>
+        <div class="glass-card p-4 max-h-[400px] overflow-y-auto">
+          <table class="min-w-full text-sm text-left text-slate-300">
+            <thead class="text-xs uppercase bg-slate-800 text-slate-400 sticky top-0">
+              <tr><th class="px-4 py-2">Timestamp</th><th class="px-4 py-2">Item</th><th class="px-4 py-2">Action</th></tr>
+            </thead>
+            <tbody id="characterTransactionsBody" class="divide-y divide-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="system-status-card"><div class="status-indicator"></div><p>All Systems Operational</p><i data-feather="activity" class="text-cyan-400 ml-auto"></i></div>
+
+  <script>
+    AOS.init({ duration: 800, easing: "ease-in-out", once: true });
+    feather.replace();
+
+    // Global state to hold all dashboard data
+    let dashboardData = null;
+    let categoryChart = null;
+
+    // --- DATA RENDERING FUNCTIONS ---
+    function renderStats(stats) {
+        document.getElementById('total-items-value').textContent = stats.totalItems || 0;
+        document.getElementById('issued-value').textContent = stats.issued || 0;
+        document.getElementById('available-value').textContent = stats.available || 0;
+        document.getElementById('maintenance-due-value').textContent = stats.maintenanceDue || 0;
+    }
+
+    function populateTable(tbodyId, data, rowGenerator) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = "";
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="100%" class="text-center p-4 text-slate-500">No data available.</td></tr>`;
+            return;
+        }
+        data.forEach(item => {
+            const row = document.createElement("tr");
+            row.classList.add("hover:bg-slate-700");
+            row.innerHTML = rowGenerator(item);
+            tbody.appendChild(row);
+        });
+    }
+
+    const formatQuantity = (qty) => qty < 0 ? `${Math.abs(qty)} Withdrawn` : `${qty} Stored`;
+
+    function renderAllTables() {
+        populateTable('inventoryTableBody', dashboardData.inventory, item => `
+            <td class="px-6 py-3">${item.name}</td>
+            <td class="px-6 py-3">${item.category}</td>
+            <td class="px-6 py-3">${item.id}</td>
+            <td class="px-6 py-3">${item.added}</td>
+            <td class="px-6 py-3">${item.quantity}</td>
+        `);
+
+        populateTable('transactionsTableBody', dashboardData.transactions, trx => {
+            const proofLink = trx.txHash
+                ? `<a href="https://sepolia.etherscan.io/tx/${trx.txHash}" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline inline-flex items-center">
+                      View <i data-feather="external-link" class="w-4 h-4 ml-1"></i>
+                   </a>`
+                : `<span class="text-slate-500">N/A</span>`;
+            return `
+                <td class="px-6 py-3">${trx.date} ${trx.time}</td>
+                <td class="px-6 py-3">${trx.character}</td>
+                <td class="px-6 py-3">${trx.item}</td>
+                <td class="px-6 py-3">${formatQuantity(trx.quantity)}</td>
+                <td class="px-6 py-3">${proofLink}</td>
+            `;
+        });
+        
+        populateTable('maintenanceScheduleBody', dashboardData.maintenanceSchedule, item => `
+            <td class="px-4 py-2">${item.name}</td>
+            <td class="px-4 py-2">${item.id}</td>
+            <td class="px-4 py-2">${item.category}</td>
+            <td class="px-4 py-2">${item.dueInDays} days</td>
+        `);
+
+        feather.replace(); 
+    }
+
+    function renderCategoryChart(inventory) {
+        const categoryTotals = {};
+        (inventory || []).forEach(item => {
+            categoryTotals[item.category] = (categoryTotals[item.category] || 0) + item.quantity;
+        });
+        const ctx = document.getElementById('categoryStockChart').getContext('2d');
+        const chartData = {
+            labels: Object.keys(categoryTotals),
+            datasets: [{
+                data: Object.values(categoryTotals),
+                backgroundColor: ['rgba(94, 234, 212, 0.8)','rgba(59, 130, 246, 0.8)','rgba(168, 85, 247, 0.8)','rgba(236, 72, 153, 0.8)'],
+                borderColor: ['#5eead4', '#3b82f6', '#a855f7', '#ec4899'],
+                borderWidth: 1
+            }]
+        };
+
+        if (categoryChart) {
+            categoryChart.data = chartData;
+            categoryChart.update();
+        } else {
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut', data: chartData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 20, usePointStyle: true, pointStyle: 'circle' } } },
+                    cutout: '70%'
+                }
+            });
+        }
+    }
+
+    // --- MAIN DATA FETCHER ---
+    async function fetchAndUpdateDashboard() {
+        try {
+            const response = await fetch('/api/get-data');
+            if (!response.ok) throw new Error(`Network response was not ok: ${response.statusText}`);
+            const data = await response.json();
+            dashboardData = data; // Update global state
+            renderStats(dashboardData.stats);
+            renderAllTables();
+            renderCategoryChart(dashboardData.inventory);
+        } catch (error) {
+            console.error("Failed to fetch dashboard data:", error);
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+    document.querySelectorAll(".sidebar-link").forEach(link => {
+        link.addEventListener("click", e => {
+            e.preventDefault();
+            document.querySelectorAll(".sidebar-link").forEach(l => l.classList.remove("bg-slate-800", "border-cyan-400", "text-cyan-400"));
+            link.classList.add("bg-slate-800", "border-cyan-400", "text-cyan-400");
+            const sectionId = link.getAttribute("data-section") + "Section";
+            document.querySelectorAll("div.flex-1 > section").forEach(sec => {
+                sec.style.display = sec.id === sectionId ? "block" : "none";
+            });
+            document.getElementById('characterTransactions').style.display = 'none';
+        });
+    });
+
+    document.getElementById("charactersSection").addEventListener("click", e => {
+        const card = e.target.closest("[data-character-id]");
+        if (!card || !dashboardData) return;
+        const characterId = parseInt(card.getAttribute("data-character-id"));
+        const characterName = card.querySelector("p.text-lg").textContent;
+        document.getElementById("characterName").textContent = characterName;
+        const filtered = dashboardData.transactions.filter(t => t.characterId === characterId);
+        populateTable('characterTransactionsBody', filtered, trx => `
+            <td class="px-4 py-2">${trx.date} ${trx.time}</td>
+            <td class="px-4 py-2">${trx.item}</td>
+            <td class="px-4 py-2">${formatQuantity(trx.quantity)}</td>
+        `);
+        document.getElementById("characterTransactions").style.display = 'block';
+    });
+
+    // --- INITIALIZATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchAndUpdateDashboard(); // Initial fetch
+        setInterval(fetchAndUpdateDashboard, 5000); // Poll for new data every 5 seconds
+    });
+  </script>
+
+</body>
+</html>
