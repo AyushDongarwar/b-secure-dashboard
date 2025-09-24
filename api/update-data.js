@@ -1,7 +1,7 @@
 // File: api/update-data.js
 import { kv } from '@vercel/kv';
 import { ethers } from 'ethers';
-import SHA256 from 'crypto-js/sha256';
+import SHA256 from 'crypto-js/sha256.js';
 
 // --- Contract details from Vercel Environment Variables ---
 const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS;
